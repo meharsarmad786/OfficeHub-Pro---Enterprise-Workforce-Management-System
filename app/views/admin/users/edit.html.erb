@@ -1,0 +1,54 @@
+<div class="dashboard-header">
+  <h1>Edit User: <%= @user.email %></h1>
+  <p>Update user information</p>
+</div>
+
+<div class="card">
+  <div class="card-header">User Information</div>
+  <div class="card-body">
+    <%= form_with model: [:admin, @user], local: true do |f| %>
+      <% if @user.errors.any? %>
+        <div class="alert alert-danger">
+          <ul>
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.label :email, "Email", class: "form-label" %>
+        <%= f.email_field :email, class: "form-control", required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password, "New Password", class: "form-label" %>
+        <%= f.password_field :password, class: "form-control" %>
+        <small class="form-text text-muted">Leave blank if you don't want to change the password</small>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password_confirmation, "Password Confirmation", class: "form-label" %>
+        <%= f.password_field :password_confirmation, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :role, "Role", class: "form-label" %>
+        <%= f.select :role, 
+            options_for_select([
+              ['Employee', 'employee'],
+              ['HR', 'hr'],
+              ['Admin', 'admin']
+            ], @user.role),
+            {},
+            { class: "form-control" } %>
+      </div>
+
+      <div class="form-group">
+        <%= f.submit "Update User", class: "btn btn-primary" %>
+        <%= link_to "Cancel", admin_users_path, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

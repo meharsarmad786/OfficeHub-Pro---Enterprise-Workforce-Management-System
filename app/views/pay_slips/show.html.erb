@@ -1,0 +1,50 @@
+<div class="dashboard-header">
+  <h1>Pay Slip Details</h1>
+  <p><%= Date::MONTHNAMES[@pay_slip.month] %> <%= @pay_slip.year %></p>
+</div>
+
+<div class="card">
+  <div class="card-header">Salary Breakdown</div>
+  <div class="card-body">
+    <table class="table">
+      <tr>
+        <th>Employee</th>
+        <td><%= @pay_slip.employee.full_name %></td>
+      </tr>
+      <tr>
+        <th>Employee ID</th>
+        <td><%= @pay_slip.employee.employee_id %></td>
+      </tr>
+      <tr>
+        <th>Month/Year</th>
+        <td><%= Date::MONTHNAMES[@pay_slip.month] %> <%= @pay_slip.year %></td>
+      </tr>
+      <tr>
+        <th>Base Salary</th>
+        <td>$<%= format_currency(@pay_slip.base_salary) %></td>
+      </tr>
+      <tr>
+        <th>Allowances</th>
+        <td>$<%= format_currency(@pay_slip.allowances) %></td>
+      </tr>
+      <tr>
+        <th>Deductions</th>
+        <td>$<%= format_currency(@pay_slip.deductions) %></td>
+      </tr>
+      <tr style="background-color: #e8f5e9;">
+        <th><strong>Net Salary</strong></th>
+        <td><strong>$<%= format_currency(@pay_slip.net_salary) %></strong></td>
+      </tr>
+      <tr>
+        <th>Status</th>
+        <td><span class="badge badge-<%= @pay_slip.status %>"><%= @pay_slip.status.capitalize %></span></td>
+      </tr>
+      <tr>
+        <th>Generated At</th>
+        <td><%= @pay_slip.generated_at&.strftime('%B %d, %Y %I:%M %p') || 'N/A' %></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<%= link_to "Back to Pay Slips", pay_slips_path, class: "btn btn-secondary" %>

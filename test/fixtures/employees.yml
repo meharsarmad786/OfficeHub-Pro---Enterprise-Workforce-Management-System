@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  employee_id: MyString
+  first_name: MyString
+  last_name: MyString
+  email: MyString
+  phone: MyString
+  department: MyString
+  position: MyString
+  hire_date: 2025-12-11
+  salary: 9.99
+  status: MyString
+
+two:
+  user: two
+  employee_id: MyString
+  first_name: MyString
+  last_name: MyString
+  email: MyString
+  phone: MyString
+  department: MyString
+  position: MyString
+  hire_date: 2025-12-11
+  salary: 9.99
+  status: MyString

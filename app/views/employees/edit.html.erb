@@ -1,0 +1,101 @@
+<div class="dashboard-header">
+  <h1>Edit Employee: <%= @employee.full_name %></h1>
+  <p>Update employee information</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Employee Information</div>
+  <div class="card-body">
+    <%= form_with model: @employee, local: true do |f| %>
+      <% if @employee.errors.any? %>
+        <div class="alert alert-danger">
+          <ul>
+            <% @employee.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <% if current_user.hr? %>
+        <div class="alert alert-info">
+          <strong>Note:</strong> Changes to salary, department, position, status, and email require admin approval.
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.label :employee_id, "Employee ID", class: "form-label" %>
+        <%= f.text_field :employee_id, class: "form-control", required: true, readonly: current_user.hr? %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :first_name, "First Name", class: "form-label" %>
+        <%= f.text_field :first_name, class: "form-control", required: true, readonly: current_user.hr? %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :last_name, "Last Name", class: "form-label" %>
+        <%= f.text_field :last_name, class: "form-control", required: true, readonly: current_user.hr? %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :email, "Email", class: "form-label" %>
+        <%= f.email_field :email, class: "form-control", required: true, readonly: current_user.hr? %>
+        <% if current_user.hr? %>
+          <small class="form-text text-muted">Email changes require admin approval</small>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :phone, "Phone", class: "form-label" %>
+        <%= f.text_field :phone, class: "form-control" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :department, "Department", class: "form-label" %>
+        <%= f.text_field :department, class: "form-control", required: true, readonly: current_user.hr? %>
+        <% if current_user.hr? %>
+          <small class="form-text text-muted">Department changes require admin approval</small>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :position, "Position", class: "form-label" %>
+        <%= f.text_field :position, class: "form-control", required: true, readonly: current_user.hr? %>
+        <% if current_user.hr? %>
+          <small class="form-text text-muted">Position changes require admin approval</small>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :hire_date, "Hire Date", class: "form-label" %>
+        <%= f.date_field :hire_date, class: "form-control", readonly: current_user.hr? %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :salary, "Salary", class: "form-label" %>
+        <%= f.number_field :salary, step: 0.01, class: "form-control", required: true, readonly: current_user.hr? %>
+        <% if current_user.hr? %>
+          <small class="form-text text-muted">Salary changes require admin approval</small>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :status, "Status", class: "form-label" %>
+        <%= f.select :status, 
+            options_for_select([['Active', 'active'], ['Inactive', 'inactive'], ['Terminated', 'terminated']], @employee.status),
+            {},
+            { class: "form-control", disabled: current_user.hr? } %>
+        <% if current_user.hr? %>
+          <small class="form-text text-muted">Status changes require admin approval</small>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.submit current_user.hr? ? "Submit for Approval" : "Update Employee", class: "btn btn-primary" %>
+        <%= link_to "Cancel", @employee, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+

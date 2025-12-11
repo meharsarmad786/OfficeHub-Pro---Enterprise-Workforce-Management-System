@@ -1,0 +1,49 @@
+<div class="dashboard-header">
+  <h1>My Profile</h1>
+  <p>View and manage your profile information</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Profile Information</div>
+  <div class="card-body">
+    <table class="table">
+      <tr>
+        <th>Employee ID</th>
+        <td><%= @employee.employee_id %></td>
+      </tr>
+      <tr>
+        <th>Name</th>
+        <td><%= @employee.full_name %></td>
+      </tr>
+      <tr>
+        <th>Email</th>
+        <td><%= @employee.email %></td>
+      </tr>
+      <tr>
+        <th>Phone</th>
+        <td><%= @employee.phone || '-' %></td>
+      </tr>
+      <tr>
+        <th>Department</th>
+        <td><%= @employee.department %></td>
+      </tr>
+      <tr>
+        <th>Position</th>
+        <td><%= @employee.position %></td>
+      </tr>
+      <tr>
+        <th>Hire Date</th>
+        <td><%= @employee.hire_date&.strftime('%B %d, %Y') || '-' %></td>
+      </tr>
+      <tr>
+        <th>Status</th>
+        <td><span class="badge badge-<%= @employee.status %>"><%= @employee.status.capitalize %></span></td>
+      </tr>
+    </table>
+
+    <div style="margin-top: 20px;">
+      <%= link_to "Edit Profile", edit_profile_path, class: "btn btn-primary" %>
+      <%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>
+    </div>
+  </div>
+</div>

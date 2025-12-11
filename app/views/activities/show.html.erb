@@ -1,0 +1,30 @@
+<div class="dashboard-header">
+  <h1>Activity Details</h1>
+  <p><%= @activity.activity_type.capitalize %></p>
+</div>
+
+<div class="card">
+  <div class="card-header">Activity Information</div>
+  <div class="card-body">
+    <table class="table">
+      <tr>
+        <th>Type</th>
+        <td><%= @activity.activity_type.capitalize %></td>
+      </tr>
+      <tr>
+        <th>Description</th>
+        <td><%= @activity.description %></td>
+      </tr>
+      <tr>
+        <th>Date</th>
+        <td><%= @activity.activity_date.strftime('%B %d, %Y %I:%M %p') %></td>
+      </tr>
+      <tr>
+        <th>Employee</th>
+        <td><%= @activity.employee.full_name %></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<%= link_to "Back to Activities", activities_path, class: "btn btn-secondary" %>

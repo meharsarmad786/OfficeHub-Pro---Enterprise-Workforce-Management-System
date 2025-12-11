@@ -1,0 +1,46 @@
+<div class="dashboard-header">
+  <h1>Attendance Details</h1>
+  <p>Date: <%= @attendance.date.strftime('%B %d, %Y') %></p>
+</div>
+
+<div class="card">
+  <div class="card-header">Attendance Information</div>
+  <div class="card-body">
+    <table class="table">
+      <tr>
+        <th>Date</th>
+        <td><%= @attendance.date.strftime('%B %d, %Y') %></td>
+      </tr>
+      <tr>
+        <th>Check In</th>
+        <td><%= @attendance.check_in&.strftime('%I:%M %p') || 'Not checked in' %></td>
+      </tr>
+      <tr>
+        <th>Check Out</th>
+        <td><%= @attendance.check_out&.strftime('%I:%M %p') || 'Not checked out' %></td>
+      </tr>
+      <tr>
+        <th>Status</th>
+        <td><span class="badge badge-<%= @attendance.status || 'pending' %>"><%= (@attendance.status || 'Pending').capitalize %></span></td>
+      </tr>
+      <tr>
+        <th>Working Hours</th>
+        <td><%= @attendance.working_hours %> hours</td>
+      </tr>
+      <tr>
+        <th>Notes</th>
+        <td><%= @attendance.notes || '-' %></td>
+      </tr>
+    </table>
+
+    <%= form_with model: @attendance, url: attendance_path(@attendance), method: :patch, local: true do |f| %>
+      <div class="form-group">
+        <%= f.label :notes, "Update Notes", class: "form-label" %>
+        <%= f.text_area :notes, class: "form-control", rows: 3 %>
+      </div>
+      <%= f.submit "Update Notes", class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Attendance List", attendances_path, class: "btn btn-secondary" %>

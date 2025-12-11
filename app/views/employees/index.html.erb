@@ -1,0 +1,52 @@
+<div class="dashboard-header">
+  <h1>Employees</h1>
+  <p>Manage all employees</p>
+  <% if current_user.admin? %>
+    <%= link_to "Add New Employee", new_employee_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<div class="card">
+  <div class="card-header">All Employees</div>
+  <div class="card-body">
+    <% if @employees.any? %>
+      <table class="table">
+        <tr>
+          <th>Employee ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Position</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        <% @employees.each do |employee| %>
+          <tr>
+            <td><%= employee.employee_id %></td>
+            <td><%= employee.full_name %></td>
+            <td><%= employee.email %></td>
+            <td><%= employee.department %></td>
+            <td><%= employee.position %></td>
+            <td><span class="badge badge-<%= employee.status %>"><%= employee.status.capitalize %></span></td>
+            <td>
+              <%= link_to "View", employee_path(employee), class: "btn btn-primary btn-sm" %>
+              <% if current_user.admin? %>
+                <%= link_to "Edit", edit_employee_path(employee), class: "btn btn-secondary btn-sm" %>
+              <% elsif current_user.hr? %>
+                <%= link_to "Edit", edit_employee_path(employee), class: "btn btn-secondary btn-sm" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No employees found.</p>
+    <% end %>
+  </div>
+</div>
+
+<% if current_employee %>
+  <%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>
+<% else %>
+  <%= link_to "Back to Home", welcome_path, class: "btn btn-secondary" %>
+<% end %>

@@ -1,0 +1,74 @@
+<div class="dashboard-header">
+  <h1><%= @is_admin_view ? 'All Attendance Records' : 'Your Attendance Records' %></h1>
+  <p><%= @is_admin_view ? 'View all employees attendance history' : 'View your attendance history' %></p>
+</div>
+
+<div class="card">
+  <div class="card-header">All Attendance Records</div>
+  <div class="card-body">
+    <% if @attendances.any? %>
+      <table class="table">
+        <tr>
+          <% if @is_admin_view %><th>Employee</th><% end %>
+          <th>Date</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Status</th>
+          <th>Working Hours</th>
+          <th>Notes</th>
+          <th>Action</th>
+        </tr>
+        <% @attendances.each do |attendance| %>
+          <tr>
+            <% if @is_admin_view %>
+              <td><strong><%= attendance.employee.full_name %></strong><br><small><%= attendance.employee.employee_id %></small></td>
+            <% end %>
+            <td><%= attendance.date.strftime('%B %d, %Y') %></td>
+            <td><%= attendance.check_in&.strftime('%I:%M %p') || 'N/A' %></td>
+            <td><%= attendance.check_out&.strftime('%I:%M %p') || 'N/A' %></td>
+            <td><span class="badge badge-<%= attendance.status || 'pending' %>"><%= (attendance.status || 'Pending').capitalize %></span></td>
+            <td><%= attendance.working_hours %> hours</td>
+            <td><%= attendance.notes || '-' %></td>
+            <td>
+              <% if @is_admin_view || attendance.employee == current_employee %>
+                <%= link_to "View", attendance_path(attendance), class: "btn btn-primary" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No attendance records found.</p>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><%= @is_admin_view ? "This Month's Summary (All Employees)" : "This Month's Summary" %></div>
+  <div class="card-body">
+    <% if @month_attendances.any? %>
+      <table class="table">
+        <tr>
+          <% if @is_admin_view %><th>Employee</th><% end %>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Working Hours</th>
+        </tr>
+        <% @month_attendances.each do |attendance| %>
+          <tr>
+            <% if @is_admin_view %>
+              <td><strong><%= attendance.employee.full_name %></strong></td>
+            <% end %>
+            <td><%= attendance.date.strftime('%B %d, %Y') %></td>
+            <td><span class="badge badge-<%= attendance.status || 'pending' %>"><%= (attendance.status || 'Pending').capitalize %></span></td>
+            <td><%= attendance.working_hours %> hours</td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No attendance records for this month.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>

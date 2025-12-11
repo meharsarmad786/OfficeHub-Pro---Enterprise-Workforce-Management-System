@@ -1,0 +1,113 @@
+<div class="dashboard-header">
+  <h1>Employee Update Approvals</h1>
+  <p>Review and approve employee update requests</p>
+</div>
+
+<!-- Pending Updates -->
+<div class="card">
+  <div class="card-header">
+    Pending Approvals (<%= @pending_updates.count %>)
+  </div>
+  <div class="card-body">
+    <% if @pending_updates.any? %>
+      <table class="table">
+        <tr>
+          <th>Employee</th>
+          <th>Field</th>
+          <th>Old Value</th>
+          <th>New Value</th>
+          <th>Updated By</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+        <% @pending_updates.each do |update| %>
+          <tr>
+            <td><strong><%= update.employee.full_name %></strong><br><small><%= update.employee.employee_id %></small></td>
+            <td><span class="badge badge-info"><%= update.field_name.capitalize %></span></td>
+            <td><%= update.old_value || '-' %></td>
+            <td><strong><%= update.new_value %></strong></td>
+            <td><%= update.updated_by.email %><br><small><%= update.updated_by.role.capitalize %></small></td>
+            <td><%= update.created_at.strftime('%B %d, %Y %I:%M %p') %></td>
+            <td>
+              <%= form_with url: approve_employee_update_path(update), method: :post, local: true, style: "display: inline;" do |f| %>
+                <%= f.submit "Approve", class: "btn btn-success btn-sm" %>
+              <% end %>
+              <%= form_with url: reject_employee_update_path(update), method: :post, local: true, style: "display: inline;" do |f| %>
+                <%= f.text_field :reason, placeholder: "Rejection reason", class: "form-control", style: "display: inline-block; width: 150px; margin-right: 5px;" %>
+                <%= f.submit "Reject", class: "btn btn-danger btn-sm" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No pending approvals.</p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Approved Updates -->
+<div class="card">
+  <div class="card-header">Recently Approved</div>
+  <div class="card-body">
+    <% if @approved_updates.any? %>
+      <table class="table">
+        <tr>
+          <th>Employee</th>
+          <th>Field</th>
+          <th>Old Value</th>
+          <th>New Value</th>
+          <th>Approved By</th>
+          <th>Date</th>
+        </tr>
+        <% @approved_updates.each do |update| %>
+          <tr>
+            <td><%= update.employee.full_name %></td>
+            <td><%= update.field_name.capitalize %></td>
+            <td><%= update.old_value || '-' %></td>
+            <td><strong><%= update.new_value %></strong></td>
+            <td><%= update.approved_by&.email || '-' %></td>
+            <td><%= update.approved_at&.strftime('%B %d, %Y %I:%M %p') || '-' %></td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No approved updates yet.</p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Rejected Updates -->
+<div class="card">
+  <div class="card-header">Recently Rejected</div>
+  <div class="card-body">
+    <% if @rejected_updates.any? %>
+      <table class="table">
+        <tr>
+          <th>Employee</th>
+          <th>Field</th>
+          <th>Old Value</th>
+          <th>New Value</th>
+          <th>Reason</th>
+          <th>Rejected By</th>
+          <th>Date</th>
+        </tr>
+        <% @rejected_updates.each do |update| %>
+          <tr>
+            <td><%= update.employee.full_name %></td>
+            <td><%= update.field_name.capitalize %></td>
+            <td><%= update.old_value || '-' %></td>
+            <td><%= update.new_value %></td>
+            <td><%= update.notes || '-' %></td>
+            <td><%= update.approved_by&.email || '-' %></td>
+            <td><%= update.approved_at&.strftime('%B %d, %Y %I:%M %p') || '-' %></td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No rejected updates yet.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>

@@ -1,0 +1,48 @@
+<div class="dashboard-header">
+  <h1>User Management</h1>
+  <p>Manage system users</p>
+  <%= link_to "Create New User", new_admin_user_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card">
+  <div class="card-header">All Users</div>
+  <div class="card-body">
+    <% if @users.any? %>
+      <table class="table">
+        <tr>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Employee Profile</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+        <% @users.each do |user| %>
+          <tr>
+            <td><strong><%= user.email %></strong></td>
+            <td><span class="badge badge-<%= user.role %>"><%= user.role.capitalize %></span></td>
+            <td>
+              <% if user.employee %>
+                <%= link_to user.employee.full_name, employee_path(user.employee), class: "btn btn-sm btn-info" %>
+              <% else %>
+                <span style="color: #7f8c8d;">No profile</span>
+              <% end %>
+            </td>
+            <td><%= user.created_at.strftime('%B %d, %Y') %></td>
+            <td>
+              <%= link_to "Edit", edit_admin_user_path(user), class: "btn btn-sm btn-secondary" %>
+              <% unless user == current_user || user.employee.present? %>
+                <%= link_to "Delete", admin_user_path(user), 
+                    data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this user?" },
+                    class: "btn btn-sm btn-danger" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No users found.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>

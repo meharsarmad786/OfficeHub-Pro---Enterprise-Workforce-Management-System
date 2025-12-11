@@ -1,0 +1,55 @@
+<div class="dashboard-header">
+  <h1><%= @is_admin_view ? 'All Activities' : 'Activities' %></h1>
+  <p><%= @is_admin_view ? 'View and manage all employees activities' : 'View and manage your activities' %></p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <%= @is_admin_view ? 'All Activities' : 'All Activities' %>
+    <% unless @is_admin_view %>
+      <%= link_to "New Activity", new_activity_path, class: "btn btn-primary", style: "float: right;" %>
+    <% end %>
+  </div>
+  <div class="card-body">
+    <% if @activity_types.any? %>
+      <div style="margin-bottom: 20px;">
+        <strong>Filter by Type:</strong>
+        <%= link_to "All", activities_path, class: "btn btn-secondary" %>
+        <% @activity_types.each do |type| %>
+          <%= link_to type.capitalize, activities_path(type: type), class: "btn btn-secondary" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @activities.any? %>
+      <table class="table">
+        <tr>
+          <% if @is_admin_view %><th>Employee</th><% end %>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+        <% @activities.each do |activity| %>
+          <tr>
+            <% if @is_admin_view %>
+              <td><strong><%= activity.employee.full_name %></strong></td>
+            <% end %>
+            <td><%= activity.activity_type.capitalize %></td>
+            <td><%= activity.description %></td>
+            <td><%= activity.activity_date.strftime('%B %d, %Y %I:%M %p') %></td>
+            <td>
+              <% if @is_admin_view || activity.employee == current_employee %>
+                <%= link_to "View", activity_path(activity), class: "btn btn-primary" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No activities found.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>

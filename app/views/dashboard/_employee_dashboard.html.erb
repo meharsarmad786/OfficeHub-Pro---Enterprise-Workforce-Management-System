@@ -1,0 +1,170 @@
+<!-- Check In/Out Section -->
+<div class="card">
+  <div class="card-header">Quick Actions - Check In/Out</div>
+  <div class="card-body">
+    <div class="check-in-out">
+      <% if @today_attendance&.check_in.present? && @today_attendance.check_out.blank? %>
+        <%= button_to "Check Out", check_out_attendances_path, method: :post, class: "btn btn-danger btn-large" %>
+        <p style="margin-top: 10px; color: #7f8c8d; font-size: 1.1rem;">
+          <strong>Checked in at:</strong> <%= @today_attendance.check_in.strftime('%I:%M %p') %>
+        </p>
+      <% elsif @today_attendance&.check_out.present? %>
+        <div class="checkout-complete">
+          <p style="color: #27ae60; font-size: 1.1rem;">
+            ✓ Already checked out for today at <%= @today_attendance.check_out.strftime('%I:%M %p') %>
+          </p>
+          <p style="color: #7f8c8d;">
+            Total working hours today: <strong><%= @today_attendance.working_hours %> hours</strong>
+          </p>
+        </div>
+      <% else %>
+        <%= button_to "Check In", check_in_attendances_path, method: :post, class: "btn btn-success btn-large" %>
+        <p style="margin-top: 10px; color: #7f8c8d;">Click to check in for today</p>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value"><%= @present_days %></div>
+    <div class="stat-label">Present Days (This Month)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value"><%= @absent_days %></div>
+    <div class="stat-label">Absent Days (This Month)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value"><%= @late_days %></div>
+    <div class="stat-label">Late Days (This Month)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value"><%= @total_working_hours.round(1) %></div>
+    <div class="stat-label">Total Hours (This Month)</div>
+  </div>
+</div>
+
+<!-- Attendance Chart -->
+<div class="card">
+  <div class="card-header">Attendance Chart - Last 7 Days</div>
+  <div class="card-body">
+    <canvas id="attendanceChart" style="max-height: 300px;"></canvas>
+  </div>
+</div>
+
+<!-- Today's Attendance -->
+<div class="card">
+  <div class="card-header">Today's Attendance</div>
+  <div class="card-body">
+    <% if @today_attendance %>
+      <table class="table">
+        <tr>
+          <th>Date</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Status</th>
+          <th>Working Hours</th>
+        </tr>
+        <tr>
+          <td><%= @today_attendance.date.strftime('%B %d, %Y') %></td>
+          <td><%= @today_attendance.check_in&.strftime('%I:%M %p') || 'Not checked in' %></td>
+          <td><%= @today_attendance.check_out&.strftime('%I:%M %p') || 'Not checked out' %></td>
+          <td><span class="badge badge-<%= @today_attendance.status || 'pending' %>"><%= (@today_attendance.status || 'Pending').capitalize %></span></td>
+          <td><%= @today_attendance.working_hours %> hours</td>
+        </tr>
+      </table>
+    <% else %>
+      <p>No attendance record for today. Please check in.</p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Recent Activities -->
+<div class="card">
+  <div class="card-header">Recent Activities</div>
+  <div class="card-body">
+    <% if @recent_activities.any? %>
+      <table class="table">
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Date</th>
+        </tr>
+        <% @recent_activities.each do |activity| %>
+          <tr>
+            <td><%= activity.activity_type.capitalize %></td>
+            <td><%= activity.description %></td>
+            <td><%= activity.activity_date.strftime('%B %d, %Y %I:%M %p') %></td>
+          </tr>
+        <% end %>
+      </table>
+      <%= link_to "View All Activities", activities_path, class: "btn btn-secondary" %>
+    <% else %>
+      <p>No recent activities.</p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Recent Pay Slips -->
+<div class="card">
+  <div class="card-header">Recent Pay Slips</div>
+  <div class="card-body">
+    <% if @recent_pay_slips.any? %>
+      <table class="table">
+        <tr>
+          <th>Month/Year</th>
+          <th>Net Salary</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        <% @recent_pay_slips.each do |pay_slip| %>
+          <tr>
+            <td><%= Date::MONTHNAMES[pay_slip.month] %> <%= pay_slip.year %></td>
+            <td>$<%= format_currency(pay_slip.net_salary) %></td>
+            <td><%= pay_slip.status.capitalize %></td>
+            <td><%= link_to "View", pay_slip_path(pay_slip), class: "btn btn-primary" %></td>
+          </tr>
+        <% end %>
+      </table>
+      <%= link_to "View All Pay Slips", pay_slips_path, class: "btn btn-secondary" %>
+    <% else %>
+      <p>No pay slips available.</p>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  // Employee Attendance Chart
+  const ctx = document.getElementById('attendanceChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: <%= raw @attendance_chart_data[:labels].to_json %>,
+        datasets: [{
+          label: 'Working Hours',
+          data: <%= raw @attendance_chart_data[:data].to_json %>,
+          borderColor: 'rgb(52, 152, 219)',
+          backgroundColor: 'rgba(52, 152, 219, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Hours'
+            }
+          }
+        }
+      }
+    });
+  }
+</script>
+

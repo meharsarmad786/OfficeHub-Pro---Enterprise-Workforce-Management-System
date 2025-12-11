@@ -1,0 +1,41 @@
+<div class="dashboard-header">
+  <h1>New Activity</h1>
+  <p>Record a new activity</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Activity Information</div>
+  <div class="card-body">
+    <%= form_with model: @activity, url: activities_path, local: true do |f| %>
+      <div class="form-group">
+        <%= f.label :activity_type, "Activity Type", class: "form-label" %>
+        <%= f.select :activity_type, 
+            options_for_select([
+              ['Check In', 'check_in'],
+              ['Check Out', 'check_out'],
+              ['Meeting', 'meeting'],
+              ['Task', 'task'],
+              ['Training', 'training'],
+              ['Other', 'other']
+            ]), 
+            {}, 
+            { class: "form-control" } %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :description, "Description", class: "form-label" %>
+        <%= f.text_area :description, class: "form-control", rows: 5, required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :activity_date, "Activity Date", class: "form-label" %>
+        <%= f.datetime_local_field :activity_date, class: "form-control", value: Time.current.strftime('%Y-%m-%dT%H:%M') %>
+      </div>
+
+      <div class="form-group">
+        <%= f.submit "Create Activity", class: "btn btn-primary" %>
+        <%= link_to "Cancel", activities_path, class: "btn btn-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

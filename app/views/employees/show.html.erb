@@ -1,0 +1,135 @@
+<div class="dashboard-header">
+  <h1><%= @employee.full_name %></h1>
+  <p>Employee Profile</p>
+</div>
+
+<div class="card">
+  <div class="card-header">Employee Information</div>
+  <div class="card-body">
+    <table class="table">
+      <tr>
+        <th>Employee ID</th>
+        <td><%= @employee.employee_id %></td>
+      </tr>
+      <tr>
+        <th>Name</th>
+        <td><%= @employee.full_name %></td>
+      </tr>
+      <tr>
+        <th>Email</th>
+        <td><%= @employee.email %></td>
+      </tr>
+      <tr>
+        <th>Phone</th>
+        <td><%= @employee.phone || '-' %></td>
+      </tr>
+      <tr>
+        <th>Department</th>
+        <td><%= @employee.department %></td>
+      </tr>
+      <tr>
+        <th>Position</th>
+        <td><%= @employee.position %></td>
+      </tr>
+      <tr>
+        <th>Hire Date</th>
+        <td><%= @employee.hire_date&.strftime('%B %d, %Y') || '-' %></td>
+      </tr>
+      <tr>
+        <th>Salary</th>
+        <td>$<%= format_currency(@employee.salary) %></td>
+      </tr>
+      <tr>
+        <th>Status</th>
+        <td><span class="badge badge-<%= @employee.status %>"><%= @employee.status.capitalize %></span></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">This Month's Attendance</div>
+  <div class="card-body">
+    <% if @month_attendances.any? %>
+      <table class="table">
+        <tr>
+          <th>Date</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Status</th>
+          <th>Working Hours</th>
+        </tr>
+        <% @month_attendances.each do |attendance| %>
+          <tr>
+            <td><%= attendance.date.strftime('%B %d, %Y') %></td>
+            <td><%= attendance.check_in&.strftime('%I:%M %p') || 'N/A' %></td>
+            <td><%= attendance.check_out&.strftime('%I:%M %p') || 'N/A' %></td>
+            <td><span class="badge badge-<%= attendance.status || 'pending' %>"><%= (attendance.status || 'Pending').capitalize %></span></td>
+            <td><%= attendance.working_hours %> hours</td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No attendance records for this month.</p>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Recent Activities</div>
+  <div class="card-body">
+    <% if @recent_activities.any? %>
+      <table class="table">
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Date</th>
+        </tr>
+        <% @recent_activities.each do |activity| %>
+          <tr>
+            <td><%= activity.activity_type.capitalize %></td>
+            <td><%= activity.description %></td>
+            <td><%= activity.activity_date.strftime('%B %d, %Y %I:%M %p') %></td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No recent activities.</p>
+    <% end %>
+  </div>
+</div>
+
+<div style="margin-top: 20px;">
+  <%= link_to "Back to Employees", employees_path, class: "btn btn-secondary" %>
+  <% if current_user.admin? || current_user.hr? %>
+    <%= link_to "Edit Employee", edit_employee_path(@employee), class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<% if current_user.admin? && @pending_updates.any? %>
+  <div class="card" style="margin-top: 20px;">
+    <div class="card-header">Pending Updates for This Employee</div>
+    <div class="card-body">
+      <table class="table">
+        <tr>
+          <th>Field</th>
+          <th>Old Value</th>
+          <th>New Value</th>
+          <th>Updated By</th>
+          <th>Action</th>
+        </tr>
+        <% @pending_updates.each do |update| %>
+          <tr>
+            <td><%= update.field_name.capitalize %></td>
+            <td><%= update.old_value || '-' %></td>
+            <td><strong><%= update.new_value %></strong></td>
+            <td><%= update.updated_by.email %></td>
+            <td>
+              <%= link_to "Review", employee_updates_path, class: "btn btn-sm btn-primary" %>
+            </td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+  </div>
+<% end %>

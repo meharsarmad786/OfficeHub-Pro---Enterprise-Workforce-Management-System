@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  employee: one
+  month: 1
+  year: 1
+  base_salary: 9.99
+  allowances: 9.99
+  deductions: 9.99
+  net_salary: 9.99
+  status: MyString
+  generated_at: 2025-12-11 16:49:28
+
+two:
+  employee: two
+  month: 1
+  year: 1
+  base_salary: 9.99
+  allowances: 9.99
+  deductions: 9.99
+  net_salary: 9.99
+  status: MyString
+  generated_at: 2025-12-11 16:49:28

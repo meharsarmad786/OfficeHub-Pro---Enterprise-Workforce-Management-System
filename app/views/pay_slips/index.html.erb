@@ -1,0 +1,38 @@
+<div class="dashboard-header">
+  <h1>Pay Slips</h1>
+  <p>View your salary history</p>
+</div>
+
+<div class="card">
+  <div class="card-header">All Pay Slips</div>
+  <div class="card-body">
+    <% if @pay_slips.any? %>
+      <table class="table">
+        <tr>
+          <th>Month/Year</th>
+          <th>Base Salary</th>
+          <th>Allowances</th>
+          <th>Deductions</th>
+          <th>Net Salary</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        <% @pay_slips.each do |pay_slip| %>
+          <tr>
+            <td><%= Date::MONTHNAMES[pay_slip.month] %> <%= pay_slip.year %></td>
+            <td>$<%= format_currency(pay_slip.base_salary) %></td>
+            <td>$<%= format_currency(pay_slip.allowances) %></td>
+            <td>$<%= format_currency(pay_slip.deductions) %></td>
+            <td><strong>$<%= format_currency(pay_slip.net_salary) %></strong></td>
+            <td><span class="badge badge-<%= pay_slip.status %>"><%= pay_slip.status.capitalize %></span></td>
+            <td><%= link_to "View Details", pay_slip_path(pay_slip), class: "btn btn-primary" %></td>
+          </tr>
+        <% end %>
+      </table>
+    <% else %>
+      <p>No pay slips available.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Dashboard", dashboard_path, class: "btn btn-secondary" %>
